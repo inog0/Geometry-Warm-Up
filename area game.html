@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometry Warm Up</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --sage-bg: #f2f7f2;
+            --forest-green: #2d5a27;
+            --soft-green: #e8f0e8;
+            --border: #b5c7b5;
+            --text: #1a1a1a;
+        }
+
+        body {
+            font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--sage-bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 950px;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-info {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--soft-green);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .problem-count {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--forest-green);
+            font-weight: 600;
+        }
+
+        .main-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            width: 100%;
+            height: 400px;
+        }
+
+        .measurements-panel {
+            background-color: var(--soft-green);
+            padding: 25px;
+            border-radius: 6px;
+            border-left: 5px solid var(--forest-green);
+            min-width: 220px;
+            text-align: left;
+        }
+
+        .measurements-panel h3 {
+            margin: 0 0 15px 0;
+            font-size: 0.9rem;
+            color: var(--forest-green);
+            text-transform: uppercase;
+        }
+
+        .data-point {
+            font-size: 1.6rem;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .shape-area {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rectangle {
+            border: 3px solid var(--forest-green);
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .triangle {
+            background-color: var(--forest-green);
+            clip-path: polygon(0% 100%, 100% 100%, 0% 0%);
+        }
+
+        .answer-output {
+            height: 60px;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--forest-green);
+            margin: 20px 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid var(--forest-green);
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--forest-green);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--forest-green);
+        }
+
+        #end-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .final-message {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--forest-green);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="play-area" style="width: 100%;">
+            <div class="header-info">
+                <div class="problem-count" id="counter">Problem 1 of 12</div>
+                <div style="font-weight: bold; font-size: 1.2rem;">Geometry Warm Up</div>
+            </div>
+            
+            <div class="main-display">
+                <div class="measurements-panel">
+                    <h3>Measurements</h3>
+                    <div id="val-1" class="data-point"></div>
+                    <div id="val-2" class="data-point"></div>
+                    <div id="val-3" class="data-point" style="border-top: 1px solid var(--border); padding-top: 10px;"></div>
+                </div>
+
+                <div class="shape-area" id="shape-area">
+                    </div>
+            </div>
+
+            <div id="answer-text" class="answer-output"></div>
+
+            <div class="btn-group">
+                <button class="btn-primary" onclick="reveal()">Reveal Answer</button>
+                <button class="btn-secondary" id="next-btn" onclick="next()" style="visibility: hidden;">Next Question</button>
+            </div>
+        </div>
+
+        <div id="end-screen">
+            <div class="final-message">Great Job</div>
+            <p style="font-size: 1.4rem; color: #555; margin-bottom: 30px;">You have successfully completed the geometry warm up.</p>
+            <button class="btn-primary" onclick="location.reload()">Restart Warm Up</button>
+        </div>
+    </div>
+
+    <script>
+        const problems = [
+            { type: 'rect', v1: "Length: 5m", v2: "Width: 3m", v3: "Area: ?", answer: "Area = 15m²", w: 250, h: 150 },
+            { type: 'rect', v1: "Length: ?", v2: "Width: 4m", v3: "Area: 32m²", answer: "Length = 8m", w: 320, h: 160 },
+            { type: 'rect', v1: "Length: 6m", v2: "Width: ?", v3: "Area: 18m²", answer: "Width = 3m", w: 240, h: 120 },
+            { type: 'rect', v1: "Length: 9m", v2: "Width: 2m", v3: "Area: ?", answer: "Area = 18m²", w: 360, h: 80 },
+            { type: 'rect', v1: "Length: 7m", v2: "Width: 7m", v3: "Area: ?", answer: "Area = 49m²", w: 220, h: 220 },
+            { type: 'rect', v1: "Length: ?", v2: "Width: 10m", v3: "Area: 50m²", answer: "Length = 5m", w: 150, h: 300 },
+            { type: 'rect', v1: "Length: 8m", v2: "Width: ?", v3: "Area: 40m²", answer: "Width = 5m", w: 280, h: 175 },
+            { type: 'rect', v1: "Length: 3m", v2: "Width: 9m", v3: "Area: ?", answer: "Area = 27m²", w: 100, h: 300 },
+            { type: 'rect', v1: "Length: ?", v2: "Width: 6m", v3: "Area: 36m²", answer: "Length = 6m", w: 200, h: 200 },
+            { type: 'rect', v1: "Length: 10m", v2: "Width: 10m", v3: "Area: ?", answer: "Area = 100m²", w: 320, h: 320 },
+            { type: 'tri', v1: "Base: 10m", v2: "Height: 4m", v3: "Area: ?", answer: "Area = 20m²", w: 350, h: 140 },
+            { type: 'tri', v1: "Base: 6m", v2: "Height: 6m", v3: "Area: ?", answer: "Area = 18m²", w: 210, h: 210 }
+        ];
+
+        let current = 0;
+
+        function updateUI() {
+            const p = problems[current];
+            const stage = document.getElementById('shape-area');
+            document.getElementById('counter').innerText = `Problem ${current + 1} of 12`;
+            document.getElementById('val-1').innerText = p.v1;
+            document.getElementById('val-2').innerText = p.v2;
+            document.getElementById('val-3').innerText = p.v3;
+            document.getElementById('answer-text').innerText = "";
+            document.getElementById('next-btn').style.visibility = "hidden";
+
+            if (p.type === 'rect') {
+                stage.innerHTML = `<div class="rectangle" style="width: ${p.w}px; height: ${p.h}px;"></div>`;
+            } else {
+                stage.innerHTML = `<div class="triangle" style="width: ${p.w}px; height: ${p.h}px;"></div>`;
+            }
+        }
+
+        function reveal() {
+            document.getElementById('answer-text').innerText = problems[current].answer;
+            document.getElementById('next-btn').style.visibility = "visible";
+        }
+
+        function next() {
+            if (current < problems.length - 1) {
+                current++;
+                updateUI();
+            } else {
+                showEnd();
+            }
+        }
+
+        function showEnd() {
+            document.getElementById('play-area').style.display = "none";
+            document.getElementById('end-screen').style.display = "flex";
+            confetti({ 
+                particleCount: 150, 
+                spread: 60, 
+                origin: { y: 0.6 }, 
+                colors: ['#2d5a27', '#88ab84', '#ffffff'] 
+            });
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
